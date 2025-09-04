@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f5ff; 
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 15px;
+      color: #5b21b6;
+    }
+    .controls {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    input, select, button {
+      padding: 6px;
+      margin: 3px;
+      font-size: 14px;
+      border: 1px solid #c4b5fd;
+      border-radius: 4px;
+    }
+    button {
+      background: #7c3aed; 
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #6d28d9; 
+    }
+    .board {
+      display: flex;
+      gap: 10px;
+    }
+    .column {
+      flex: 1;
+      background: #fff;
+      padding: 10px;
+      border: 2px solid #c4b5fd; 
+      min-height: 200px;
+      border-radius: 6px;
+    }
+    .column h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      text-align: center;
+      color: #5b21b6; 
+    }
+    .task {
+      background: #f3e8ff;
+      border: 1px solid #d8b4fe;
+      padding: 6px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+      cursor: grab;
+      font-size: 14px;
+      position: relative;
+    }
+    .delete-btn {
+      position: absolute;
+      right: 5px;
+      top: 2px;
+      border: none;
+      background: none;
+      color: #9333ea;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      color: #6d28d9;
+    }
+    .column.drag-over {
+      background: #ede9fe; 
+    }
+  </style>
+</head>
+<body>
+  <h1>Task Manager</h1>
+
+  <div class="controls">
+    <input type="text" id="newTask" placeholder="New task">
+    <select id="priority">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+    <button onclick="addTask()">Add</button>
+    <br>
+    <input type="text" id="searchTask" placeholder="Search tasks" oninput="searchTasks()">
+  </div>
+
+  <div class="board">
+    <div class="column" id="todo">
+      <h3>To Do</h3>
+    </div>
+    <div class="column" id="progress">
+      <h3>In Progress</h3>
+    </div>
+    <div class="column" id="done">
+      <h3>Done</h3>
+    </div>
+  </div>
+
+  <script>
+    let dragged = null;
+
+    function addTask() {
+      const text = document.getElementById("newTask").value.trim();
+      if (!text) return;
+
+      const task = document.createElement("div");
+      task.className = "task";
+      task.draggable = true;
+      task.innerHTML = `${text} <button class="delete-btn" onclick="this.parentElement.remove()">×</button>`;
+
+      task.addEventListener("dragstart", () => { dragged = task; });
+      task.addEventListener("dragend", () => { dragged = null; });
+
+      document.getElementById("todo").appendChild(task);
+      document.getElementById("newTask").value = "";
+    }
+
+    document.querySelectorAll(".column").forEach(col => {
+      col.addEventListener("dragover", e => {
+        e.preventDefault();
+        col.classList.add("drag-over");
+      });
+      col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+      col.addEventListener("drop", () => {
+        col.classList.remove("drag-over");
+        if (dragged) col.appendChild(dragged);
+      });
+    });
+
+    function searchTasks() {
+      const term = document.getElementById("searchTask").value.toLowerCase();
+      document.querySelectorAll(".task").forEach(task => {
+        task.style.display = task.textContent.toLowerCase().includes(term) ? "block" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
+
